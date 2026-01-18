@@ -11,7 +11,11 @@ local Products: {Product} = {
 	-- БАЗОВЫЕ СПОСОБНОСТИ (нужно покупать)
 	{
 		id = 100,
+<<<<<<< HEAD
 		name = "⚡ Ускорение",
+=======
+		name = "Ускорение",
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		price = 50,
 		description = "Увеличивает скорость на 15 секунд (Q)",
 		category = "ability",
@@ -19,7 +23,11 @@ local Products: {Product} = {
 	},
 	{
 		id = 101,
+<<<<<<< HEAD
 		name = "🛡 Щит",
+=======
+		name = "Щит",
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		price = 75,
 		description = "Защитная аура на 15 секунд (E)",
 		category = "ability",
@@ -27,7 +35,11 @@ local Products: {Product} = {
 	},
 	{
 		id = 102,
+<<<<<<< HEAD
 		name = "🚀 Супер прыжок",
+=======
+		name = "Супер прыжок",
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		price = 60,
 		description = "Увеличивает прыжок в 1.5 раза на 15 секунд (R)",
 		category = "ability",

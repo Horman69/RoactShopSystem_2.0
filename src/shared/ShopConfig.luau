@@ -10,6 +10,7 @@ ShopConfig.design = {
 	-- Основные цвета темы - УЛУЧШЕННАЯ ТЕМНАЯ СХЕМА
 	colors = {
 		-- Основные фоны - современные темные тона
+<<<<<<< HEAD
 		background = Color3.fromRGB(15, 20, 35),       -- Темно-синий фон
 		cardBackground = Color3.fromRGB(25, 35, 55),   -- Синевато-серые карточки
 		cardBackgroundHover = Color3.fromRGB(30, 40, 65), -- Светлее при наведении
@@ -29,10 +30,48 @@ ShopConfig.design = {
 			secondary = Color3.fromRGB(160, 170, 190), -- Светло-серый вторичный текст  
 			accent = Color3.fromRGB(79, 172, 254),     -- Яркий синий акцент
 			muted = Color3.fromRGB(120, 130, 150),     -- Приглушенный текст
+=======
+		background = {
+			primary = Color3.fromRGB(15, 20, 35),       -- Темно-синий фон
+			secondary = Color3.fromRGB(20, 25, 40),     -- Вторичный фон
+			card = Color3.fromRGB(25, 35, 55),          -- Синевато-серые карточки
+			cardHover = Color3.fromRGB(30, 40, 65),     -- Светлее при наведении
+		},
+		
+		-- Границы и разделители
+		border = {
+			primary = Color3.fromRGB(60, 70, 90),       -- Синевато-серые границы
+			secondary = Color3.fromRGB(40, 50, 70),     -- Темные разделители
+		},
+		
+		-- Акценты
+		accent = {
+			primary = Color3.fromRGB(79, 172, 254),     -- Яркие синие акценты
+			secondary = Color3.fromRGB(99, 102, 241),   -- Фиолетовый акцент
+		},
+		
+
+		
+		-- Текст
+		text = {
+			primary = Color3.fromRGB(240, 245, 255),    -- Почти белый основной текст
+			secondary = Color3.fromRGB(160, 170, 190),  -- Светло-серый вторичный текст  
+			accent = Color3.fromRGB(79, 172, 254),      -- Яркий синий акцент
+			disabled = Color3.fromRGB(120, 130, 150),   -- Приглушенный текст
+			button = Color3.fromRGB(255, 255, 255),     -- Белый текст кнопок
+			-- Шрифты
+			fonts = {
+				regular = Enum.Font.Gotham,
+				bold = Enum.Font.GothamBold,
+				semibold = Enum.Font.GothamSemibold,
+				black = Enum.Font.GothamBlack,
+			}
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		},
 		
 		-- Кнопки с яркими современными цветами
 		button = {
+<<<<<<< HEAD
 			buy = Color3.fromRGB(16, 185, 129),        -- Яркий зеленый
 			buyHover = Color3.fromRGB(5, 150, 105),    -- Темнее при наведении
 			owned = Color3.fromRGB(107, 114, 128),     -- Серый "куплено"
@@ -40,6 +79,55 @@ ShopConfig.design = {
 			close = Color3.fromRGB(248, 113, 113),     -- Яркий красный
 			closeHover = Color3.fromRGB(239, 68, 68),  -- Темнее при наведении
 		},
+=======
+			primary = Color3.fromRGB(79, 172, 254),     -- Основной синий
+			buy = Color3.fromRGB(16, 185, 129),         -- Яркий зеленый
+			buyHover = Color3.fromRGB(20, 200, 140),    -- Светлее зеленый при наведении
+			success = Color3.fromRGB(34, 197, 94),      -- Успех/активно
+			owned = Color3.fromRGB(107, 114, 128),      -- Серый "куплено"
+			disabled = Color3.fromRGB(60, 60, 70),      -- Отключенная кнопка
+			cantAfford = Color3.fromRGB(248, 113, 113), -- Яркий красный
+			close = Color3.fromRGB(248, 113, 113),      -- Яркий красный
+			closeHover = Color3.fromRGB(255, 130, 130), -- Светлее красный при наведении
+		},
+		
+		-- Статусы
+		status = {
+			success = Color3.fromRGB(34, 197, 94),      -- Зеленый успех
+			error = Color3.fromRGB(248, 113, 113),      -- Красная ошибка
+			warning = Color3.fromRGB(245, 158, 11),     -- Желтое предупреждение
+		},
+		
+		-- 🎨 Цветовые схемы для типов способностей
+		abilities = {
+			movement = {
+				primary = Color3.fromRGB(59, 130, 246),    -- Синий для движения
+				active = Color3.fromRGB(79, 150, 255),     -- Яркий синий когда активно
+				icon = "⚡"
+			},
+			defense = {
+				primary = Color3.fromRGB(34, 197, 94),     -- Зеленый для защиты
+				active = Color3.fromRGB(54, 217, 114),     -- Яркий зеленый когда активно  
+				icon = "🛡️"
+			},
+			attack = {
+				primary = Color3.fromRGB(239, 68, 68),     -- Красный для атаки
+				active = Color3.fromRGB(255, 88, 88),      -- Яркий красный когда активно
+				icon = "💥"
+			},
+			utility = {
+				primary = Color3.fromRGB(168, 85, 247),    -- Фиолетовый для утилит
+				active = Color3.fromRGB(188, 105, 255),    -- Яркий фиолетовый когда активно
+				icon = "✨"
+			},
+			elemental = {
+				primary = Color3.fromRGB(251, 146, 60),    -- Оранжевый для стихий
+				active = Color3.fromRGB(255, 166, 80),     -- Яркий оранжевый когда активно
+				icon = "🔥"
+			}
+		},
+		
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		-- 🌈 Цвета для эффектов и частиц
 		effects = {
 			glow = Color3.fromRGB(56, 189, 248), -- Основной glow
@@ -58,6 +146,24 @@ ShopConfig.design = {
 		}
 	},
 	
+<<<<<<< HEAD
+=======
+	-- Тени и глубина
+	shadow = {
+		color = Color3.fromRGB(0, 0, 0),            -- Черный для теней
+		transparency = 0.9,                         -- Прозрачность теней
+		offset = {
+			x = 2,
+			y = 3,
+		}
+	},
+	
+	-- Обводки
+	stroke = {
+		thickness = 2,                              -- Толщина обводки
+	},
+	
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	-- Размеры и отступы
 	spacing = {
 		-- Внутренние отступы
@@ -87,15 +193,29 @@ ShopConfig.design = {
 	
 	-- Скругления
 	borderRadius = {
+<<<<<<< HEAD
+=======
+		button = 8,      -- Для кнопок
+		card = 12,       -- Для карточек
+		container = 16,  -- Для контейнеров
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		small = 6,
 		medium = 8,
 		large = 12,
 		xlarge = 24,
+<<<<<<< HEAD
 		round = 1000, -- Для круглых элементов
+=======
+		round = 1000,    -- Для круглых элементов
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	},
 	
 	-- Анимации
 	animations = {
+<<<<<<< HEAD
+=======
+		duration = 0.3,  -- Основная длительность анимаций
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		fast = 0.1,
 		normal = 0.2,
 		slow = 0.3,
@@ -104,7 +224,11 @@ ShopConfig.design = {
 	},
 	
 	-- 🌟 ЭЛЕМЕНТЫ СОВРЕМЕННОГО ДИЗАЙНА
+<<<<<<< HEAD
 	-- Тени для глубины
+=======
+	-- Тени для глубины (дублируем для обратной совместимости)
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	shadows = {
 		card = {
 			size = UDim2.new(0, 2, 0, 4),
@@ -169,8 +293,12 @@ ShopConfig.responsive = {
 ShopConfig.categories = {
 	{
 		id = "ability",
+<<<<<<< HEAD
 		name = "⚡ СПОСОБНОСТИ",
 		icon = "⚡",
+=======
+		name = "СПОСОБНОСТИ",
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		color = Color3.fromRGB(56, 189, 248),
 		priority = 1,
 	},

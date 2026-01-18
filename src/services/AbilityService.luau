@@ -81,6 +81,14 @@ function AbilityService.new(): AbilityServiceInterface
 	local SimpleSoundService = ModuleLoader.require("services/SimpleSoundService")
 	self.soundService = SimpleSoundService.new()
 	
+<<<<<<< HEAD
+=======
+	-- MultiplayerSyncService отключен - используем ShieldAuraService напрямую для синхронизации
+	-- local MultiplayerSyncService = ModuleLoader.require("services/MultiplayerSyncService")
+	-- self.multiplayerSync = MultiplayerSyncService.new()
+	self.multiplayerSync = nil -- отключаем старую синхронизацию
+	
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	-- Запускаем цикл обновления эффектов
 	self:_startEffectUpdateLoop()
 	
@@ -199,11 +207,25 @@ function AbilityService:activateAbility(player: Player, abilityId: string): Abil
 	-- Кулдаун = время окончания эффекта + время кулдауна
 	playerState.cooldowns[abilityId] = currentTime + duration + ability.cooldown
 	
+<<<<<<< HEAD
 	print("AbilityService: Эффект добавлен, применяем через PlayerStatsService")
 	
 	-- Применяем эффекты способности через PlayerStatsService
 	for i, effect in ipairs(ability.effects) do
 		print("AbilityService: Применяем эффект", i, ":", effect.type, effect.value, effect.target)
+=======
+	print("AbilityService: Эффект добавлен, отправляем на сервер для синхронизации")
+	
+	-- ВАЖНО: Отправляем запрос на сервер для мультиплеерной синхронизации
+	if self.multiplayerSync then
+		self.multiplayerSync:requestAbilityActivation(abilityId)
+		print("📤 AbilityService: Запрос на активацию отправлен на сервер")
+	end
+	
+	-- Применяем эффекты способности локально через PlayerStatsService
+	for i, effect in ipairs(ability.effects) do
+		print("AbilityService: Применяем локальный эффект", i, ":", effect.type, effect.value, effect.target)
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		PlayerStatsService:applyEffect(player, effect, abilityId)
 	end
 	
@@ -475,6 +497,7 @@ function AbilityService:_startEffectUpdateLoop()
 	RunService.Heartbeat:Connect(function()
 		local currentTime = tick()
 		
+<<<<<<< HEAD
 		-- Обновляем эффекты каждые 0.1 секунды
 		if currentTime - lastUpdate >= CONFIG.EFFECT_UPDATE_INTERVAL then
 			lastUpdate = currentTime
@@ -484,6 +507,25 @@ function AbilityService:_startEffectUpdateLoop()
 					self:clearExpiredEffects(player)
 				end
 			end
+=======
+		-- Обновляем эффекты каждые 0.1 секунды (оптимизировано)
+		if currentTime - lastUpdate >= CONFIG.EFFECT_UPDATE_INTERVAL then
+			lastUpdate = currentTime
+			
+			-- Проверяем, есть ли активные игроки (оптимизация)
+			local activePlayersCount = 0
+			for player, _ in pairs(playerStates) do
+				if player.Parent then -- Игрок все еще в игре
+					activePlayersCount = activePlayersCount + 1
+					self:clearExpiredEffects(player)
+				end
+			end
+			
+			-- Если нет активных игроков, пропускаем обновления чаще
+			if activePlayersCount == 0 then
+				lastUpdate = currentTime + 0.5 -- Дополнительная пауза при отсутствии игроков
+			end
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		end
 	end)
 end

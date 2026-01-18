@@ -7,14 +7,24 @@ local Players = game:GetService("Players")
 
 -- Ждем загрузки игрока
 local player = Players.LocalPlayer
+<<<<<<< HEAD
 repeat wait() until player.Character
+=======
+repeat
+	wait()
+until player.Character
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 
 print("🚀 MainLauncher: Запуск главного интерфейса...")
 
 -- Очищаем старые UI
 local function cleanupOldUI()
 	local playerGui = player:WaitForChild("PlayerGui")
+<<<<<<< HEAD
 	local oldUIs = {"MainApp", "TestScreenGui", "ShopApp", "AbilityUI", "MainInterfaceUI"}
+=======
+	local oldUIs = { "MainApp", "TestScreenGui", "ShopApp", "AbilityUI", "MainInterfaceUI" }
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	for _, uiName in ipairs(oldUIs) do
 		local oldUI = playerGui:FindFirstChild(uiName)
 		if oldUI then

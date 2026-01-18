@@ -6,6 +6,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+<<<<<<< HEAD
+=======
+local RunService = game:GetService("RunService")
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 
 -- Импортируем зависимости
 local ModuleLoader = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("ModuleLoader"))
@@ -13,25 +17,66 @@ local Roact = ModuleLoader.require("Packages/roact")
 local AbilityService = ModuleLoader.require("services/AbilityService")
 local SimpleSoundService = ModuleLoader.require("services/SimpleSoundService")
 local PlatformService = ModuleLoader.require("services/SimplePlatformService")
+<<<<<<< HEAD
+=======
+local AbilityConfig = ModuleLoader.require("shared/AbilityConfig") -- Добавляем импорт конфигурации
+local ShopConfig = ModuleLoader.require("shared/ShopConfig") -- Импорт для унифицированных стилей
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 
 local AbilityPanel = Roact.Component:extend("AbilityPanel")
 
 function AbilityPanel:init()
+<<<<<<< HEAD
 	self.abilityService = AbilityService.new()
 	self.soundService = SimpleSoundService.new()
 	self.platformService = PlatformService.new()
+=======
+	-- Безопасная инициализация сервисов
+	local success, error = pcall(function()
+		self.abilityService = AbilityService.new()
+		self.soundService = SimpleSoundService.new()
+		self.platformService = PlatformService.new()
+	end)
+	
+	if not success then
+		warn("AbilityPanel: Ошибка инициализации сервисов:", error)
+		-- Создаем заглушки для сервисов
+		self.abilityService = { 
+			getActiveEffects = function() return {} end,
+			isAbilityUnavailableForUI = function() return false end,
+			getUITimeLeft = function() return 0 end,
+			activateAbility = function() return {success = false, message = "Сервис недоступен"} end
+		}
+		self.soundService = { playSound = function() end }
+		self.platformService = { isMobile = function() return false end }
+	end
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	
 	-- Рефы для анимации кнопок
 	self.buttonRefs = {}
 	
+<<<<<<< HEAD
 	-- Отслеживание предыдущих состояний кулдаунов для звука окончания
 	self.previousCooldowns = {}
 	
+=======
+	-- Рефы для плавной анимации прогресс-баров
+	self.progressRefs = {}
+	
+	-- Отслеживание предыдущих состояний кулдаунов для звука окончания
+	self.previousCooldowns = {}
+	
+	-- Для плавной анимации прогресс-баров
+	self.isUpdating = false
+	self.lastUpdateTime = 0
+	
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	self.state = {
 		abilities = {},
 		cooldowns = {},
 		activeEffects = {},
 		cooldownTimes = {},
+<<<<<<< HEAD
 		hoveredAbility = nil,
 	}
 	
@@ -47,6 +92,28 @@ function AbilityPanel:init()
 	spawn(function()
 		wait(0.1) -- Минимальная задержка для стабильности
 		self:loadAbilities()
+=======
+		effectTimes = {}, -- Добавляем отслеживание времени эффектов
+		hoveredAbility = nil,
+	}
+	
+	-- Оптимизированное обновление состояния (не каждый кадр!)
+	self.updateConnection = nil
+	self:startOptimizedUpdates()
+	
+	-- Загружаем способности мгновенно и делаем первое обновление
+	spawn(function()
+		wait(0.1) -- Минимальная задержка для стабильности
+		self:loadAbilities()
+		
+		-- ВАЖНО: Инициализируем previousCooldowns правильно
+		self:initializePreviousCooldowns()
+		
+		-- ВАЖНО: Принудительно обновляем состояние в начале для корректной инициализации
+		wait(0.1) -- Дополнительная задержка для загрузки способностей
+		self:updateState()
+		print("🔄 AbilityPanel: Принудительное первое обновление состояния выполнено")
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	end)
 	
 	-- Горячие клавиши
@@ -71,6 +138,30 @@ function AbilityPanel:init()
 	end)
 end
 
+<<<<<<< HEAD
+=======
+function AbilityPanel:initializePreviousCooldowns()
+	local player = Players.LocalPlayer
+	if not player then return end
+	
+	local initialCooldowns = {}
+	
+	-- Инициализируем состояния для базовых способностей
+	local baseAbilities = {"speed_boost", "shield_aura", "jump_boost"}
+	for _, abilityId in ipairs(baseAbilities) do
+		initialCooldowns[abilityId] = self.abilityService:isAbilityUnavailableForUI(player, abilityId)
+	end
+	
+	-- Инициализируем состояния для купленных способностей
+	for _, ability in ipairs(self.state.abilities) do
+		initialCooldowns[ability.id] = self.abilityService:isAbilityUnavailableForUI(player, ability.id)
+	end
+	
+	self.previousCooldowns = initialCooldowns
+	print("🔄 AbilityPanel: Инициализированы предыдущие состояния кулдаунов:", initialCooldowns)
+end
+
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 function AbilityPanel:loadAbilities()
 	local player = Players.LocalPlayer
 	if not player then return end
@@ -79,12 +170,101 @@ function AbilityPanel:loadAbilities()
 	self:setState({ abilities = abilities })
 end
 
+<<<<<<< HEAD
+=======
+-- Умная система обновлений (замена Heartbeat)
+function AbilityPanel:startOptimizedUpdates()
+	-- Запускаем цикл обновлений только при необходимости
+	spawn(function()
+		local idleCounter = 0 -- Счетчик циклов без активности
+		
+		while self.updateConnection ~= false do -- Флаг для остановки
+			wait(0.1) -- Обновляем максимум 10 раз в секунду
+			
+			if self.updateConnection == false then break end
+			
+			local player = Players.LocalPlayer
+			if not player then continue end
+			
+			-- Проверяем, нужно ли обновление
+			local needsUpdate = self:checkIfUpdateNeeded(player)
+			
+			if needsUpdate then
+				self:updateState()
+				idleCounter = 0 -- Сбрасываем счетчик при активности
+			else
+				idleCounter = idleCounter + 1
+				
+				-- Увеличиваем паузу только после длительного простоя (5+ секунд)
+				if idleCounter > 50 then -- 50 * 0.1 = 5 секунд
+					wait(0.3) -- Дополнительная пауза только после долгого простоя
+				end
+			end
+		end
+	end)
+	
+	self.updateConnection = true
+end
+
+-- Проверка необходимости обновления
+function AbilityPanel:checkIfUpdateNeeded(player)
+	-- Быстрая проверка активных эффектов
+	local activeEffects = self.abilityService:getActiveEffects(player)
+	for abilityId, _ in pairs(activeEffects) do
+		return true -- Есть активные эффекты
+	end
+	
+	-- Проверка кулдаунов базовых способностей
+	local baseAbilities = {"speed_boost", "shield_aura", "jump_boost"}
+	for _, abilityId in ipairs(baseAbilities) do
+		local isOnCooldown = self.abilityService:isAbilityUnavailableForUI(player, abilityId)
+		local wasOnCooldown = self.previousCooldowns[abilityId]
+		
+		-- ВАЖНО: Первый запуск или изменение состояния
+		if wasOnCooldown == nil or wasOnCooldown ~= isOnCooldown then
+			if wasOnCooldown ~= nil then -- Не первый запуск
+				print("🔄 checkIfUpdateNeeded: Состояние", abilityId, "изменилось:", wasOnCooldown, "→", isOnCooldown)
+			end
+			return true -- Состояние кулдауна изменилось
+		end
+		
+		if isOnCooldown then
+			return true -- Есть активные кулдауны
+		end
+	end
+	
+	-- Проверка купленных способностей
+	for _, ability in ipairs(self.state.abilities) do
+		local isOnCooldown = self.abilityService:isAbilityUnavailableForUI(player, ability.id)
+		local wasOnCooldown = self.previousCooldowns[ability.id]
+		
+		-- ВАЖНО: Первый запуск или изменение состояния
+		if wasOnCooldown == nil or wasOnCooldown ~= isOnCooldown then
+			if wasOnCooldown ~= nil then -- Не первый запуск
+				print("🔄 checkIfUpdateNeeded: Состояние", ability.id, "изменилось:", wasOnCooldown, "→", isOnCooldown)
+			end
+			return true -- Состояние кулдауна изменилось
+		end
+		
+		if isOnCooldown then
+			return true -- Есть активные кулдауны
+		end
+	end
+	
+	return false -- Нет активности, обновления не нужны
+end
+
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 function AbilityPanel:updateState()
 	local player = Players.LocalPlayer
 	if not player then return end
 	
 	local cooldowns = {}
 	local cooldownTimes = {}
+<<<<<<< HEAD
+=======
+	local effectTimes = {}
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	local activeEffects = self.abilityService:getActiveEffects(player)
 	
 	-- Проверяем кулдауны для всех базовых способностей (даже не купленных)
@@ -92,6 +272,7 @@ function AbilityPanel:updateState()
 	
 	for _, abilityId in ipairs(baseAbilities) do
 		local isOnCooldown = self.abilityService:isAbilityUnavailableForUI(player, abilityId)
+<<<<<<< HEAD
 		local wasOnCooldown = self.previousCooldowns[abilityId] or false
 		
 		cooldowns[abilityId] = isOnCooldown
@@ -100,6 +281,28 @@ function AbilityPanel:updateState()
 		if wasOnCooldown and not isOnCooldown then
 			-- Кулдаун закончился
 			print("AbilityPanel: Кулдаун способности", abilityId, "закончился!")
+=======
+		local wasOnCooldown = self.previousCooldowns[abilityId]
+		
+		cooldowns[abilityId] = isOnCooldown
+		
+		-- Получаем время эффекта напрямую из AbilityService
+		if activeEffects[abilityId] then
+			local config = self:getAbilityConfig(abilityId)
+			if config then
+				local effect = activeEffects[abilityId]
+				local elapsed = tick() - effect.startTime
+				local remaining = math.max(0, config.baseDuration - elapsed)
+				effectTimes[abilityId] = remaining
+			end
+		end
+		
+		-- Проверяем, закончился ли кулдаун (был на кулдауне, теперь нет)
+		if wasOnCooldown == true and isOnCooldown == false then
+			-- Кулдаун закончился
+			print("✅ AbilityPanel: Кулдаун способности", abilityId, "закончился! Обновляем UI")
+			print("📊 AbilityPanel: Детали -", abilityId, "wasOnCooldown:", wasOnCooldown, "isOnCooldown:", isOnCooldown)
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		end
 		
 		if isOnCooldown then
@@ -110,6 +313,7 @@ function AbilityPanel:updateState()
 	-- Также проверяем купленные способности (для особых способностей в будущем)
 	for _, ability in ipairs(self.state.abilities) do
 		local isOnCooldown = self.abilityService:isAbilityUnavailableForUI(player, ability.id)
+<<<<<<< HEAD
 		local wasOnCooldown = self.previousCooldowns[ability.id] or false
 		
 		cooldowns[ability.id] = isOnCooldown
@@ -117,6 +321,27 @@ function AbilityPanel:updateState()
 		-- Проверяем окончание кулдауна
 		if wasOnCooldown and not isOnCooldown then
 			print("AbilityPanel: Кулдаун способности", ability.id, "закончился!")
+=======
+		local wasOnCooldown = self.previousCooldowns[ability.id]
+		
+		cooldowns[ability.id] = isOnCooldown
+		
+		-- Получаем время эффекта
+		if activeEffects[ability.id] then
+			local config = self:getAbilityConfig(ability.id)
+			if config then
+				local effect = activeEffects[ability.id]
+				local elapsed = tick() - effect.startTime
+				local remaining = math.max(0, config.baseDuration - elapsed)
+				effectTimes[ability.id] = remaining
+			end
+		end
+		
+		-- Проверяем окончание кулдауна
+		if wasOnCooldown == true and isOnCooldown == false then
+			print("✅ AbilityPanel: Кулдаун способности", ability.id, "закончился! Обновляем UI")
+			print("📊 AbilityPanel: Детали -", ability.id, "wasOnCooldown:", wasOnCooldown, "isOnCooldown:", isOnCooldown)
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		end
 		
 		if isOnCooldown then
@@ -127,10 +352,30 @@ function AbilityPanel:updateState()
 	-- Сохраняем текущие состояния для следующего обновления
 	self.previousCooldowns = cooldowns
 	
+<<<<<<< HEAD
+=======
+	-- ОТЛАДКА: Логируем изменения состояния
+	local changedAbilities = {}
+	for abilityId, newState in pairs(cooldowns) do
+		local oldState = self.state.cooldowns[abilityId]
+		if oldState ~= newState then
+			table.insert(changedAbilities, string.format("%s: %s→%s", abilityId, tostring(oldState), tostring(newState)))
+		end
+	end
+	
+	if #changedAbilities > 0 then
+		print("🔄 AbilityPanel updateState: Изменения состояний:", table.concat(changedAbilities, ", "))
+	end
+	
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	self:setState({
 		cooldowns = cooldowns,
 		activeEffects = activeEffects,
 		cooldownTimes = cooldownTimes,
+<<<<<<< HEAD
+=======
+		effectTimes = effectTimes,
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	})
 end
 
@@ -239,6 +484,98 @@ function AbilityPanel:animateSuccess(button: GuiObject)
 	tween1:Play()
 end
 
+<<<<<<< HEAD
+=======
+-- Создает прогресс-бар для отображения времени эффекта или кулдауна
+function AbilityPanel:createProgressBar(abilityId: string, isEffectBar: boolean)
+	local isActive = self.state.activeEffects[abilityId] ~= nil
+	local isOnCooldown = self.state.cooldowns[abilityId] or false
+	local effectTime = self.state.effectTimes[abilityId] or 0
+	local cooldownTime = self.state.cooldownTimes[abilityId] or 0
+	
+	-- Определяем, показывать ли прогресс-бар
+	local shouldShow = false
+	local progress = 0
+	local barColor = Color3.fromRGB(76, 175, 80) -- Зеленый по умолчанию
+	
+	if isEffectBar and isActive and effectTime > 0 then
+		-- Прогресс-бар эффекта (зеленый) - показываем когда способность активна
+		local config = self:getAbilityConfig(abilityId)
+		if config then
+			progress = math.max(0, math.min(1, effectTime / config.baseDuration))
+			barColor = Color3.fromRGB(76, 175, 80) -- Зеленый
+			shouldShow = true
+		end
+	elseif not isEffectBar and not isActive and isOnCooldown and cooldownTime > 0 then
+		-- Прогресс-бар кулдауна (оранжевый) - показываем когда способность НЕ активна, но на кулдауне
+		local config = self:getAbilityConfig(abilityId)
+		if config then
+			progress = math.max(0, math.min(1, cooldownTime / config.cooldown))
+			barColor = Color3.fromRGB(255, 152, 0) -- Оранжевый
+			shouldShow = true
+		end
+	end
+	
+	if not shouldShow then
+		return nil
+	end
+	
+	-- Создаем уникальный ref для этого прогресс-бара
+	local refKey = abilityId .. (isEffectBar and "_effect" or "_cooldown")
+	if not self.progressRefs[refKey] then
+		self.progressRefs[refKey] = Roact.createRef()
+	end
+	
+	return Roact.createElement("Frame", {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(0.9, 0, 0.12, 0),
+		Position = UDim2.new(0.05, 0, 0.82, 0),
+		ZIndex = 6,
+	}, {
+		-- Фон прогресс-бара
+		Background = Roact.createElement("Frame", {
+			BackgroundColor3 = Color3.fromRGB(30, 30, 30),
+			BackgroundTransparency = 0.3,
+			BorderSizePixel = 0,
+			Size = UDim2.new(1, 0, 1, 0),
+			Position = UDim2.new(0, 0, 0, 0),
+		}, {
+			Corner = Roact.createElement("UICorner", {
+				CornerRadius = UDim.new(0, 2),
+			}),
+		}),
+		
+		-- Заливка прогресса с плавной анимацией
+		Fill = Roact.createElement("Frame", {
+			[Roact.Ref] = self.progressRefs[refKey],
+			BackgroundColor3 = barColor,
+			BackgroundTransparency = 0.2,
+			BorderSizePixel = 0,
+			Size = UDim2.new(progress, 0, 1, 0),
+			Position = UDim2.new(0, 0, 0, 0),
+			ZIndex = 7,
+			[Roact.Event.Changed] = function(property)
+				-- Плавная анимация изменения размера
+				if property == "Size" then
+					local fillFrame = self.progressRefs[refKey]:getValue()
+					if fillFrame then
+						local tween = TweenService:Create(fillFrame,
+							TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+							{Size = UDim2.new(progress, 0, 1, 0)}
+						)
+						tween:Play()
+					end
+				end
+			end,
+		}, {
+			Corner = Roact.createElement("UICorner", {
+				CornerRadius = UDim.new(0, 2),
+			}),
+		}),
+	})
+end
+
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 -- Упрощенная версия createProButton
 function AbilityPanel:createSimpleButton(ability, index: number)
 	local isOnCooldown = self.state.cooldowns[ability.id]
@@ -347,21 +684,36 @@ function AbilityPanel:createSimpleButton(ability, index: number)
 			Transparency = 0.3,
 		}),
 		
+<<<<<<< HEAD
 		-- ИКОНКА СПОСОБНОСТИ (ЦЕНТР) - цвет зависит от состояния
 		Icon = Roact.createElement("TextLabel", {
 			BackgroundTransparency = 1,
 			Size = UDim2.new(0.6, 0, 0.6, 0),
 			Position = UDim2.new(0.2, 0, 0.1, 0),
+=======
+		-- ИКОНКА СПОСОБНОСТИ (ИДЕАЛЬНОЕ ЦЕНТРИРОВАНИЕ)
+		Icon = Roact.createElement("TextLabel", {
+			BackgroundTransparency = 1,
+			Size = UDim2.new(0.7, 0, 0.7, 0), -- Увеличиваем размер для лучшей видимости
+			Position = UDim2.new(0.15, 0, 0.08, 0), -- Корректируем позицию для центрирования
+			AnchorPoint = Vector2.new(0, 0), -- Якорь в левом верхнем углу
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 			Text = config.icon,
 			TextColor3 = isOnCooldown and Color3.fromRGB(150, 150, 150) or Color3.fromRGB(255, 255, 255),
 			TextTransparency = isOnCooldown and 0.5 or 0,
 			TextScaled = true,
+<<<<<<< HEAD
+=======
+			TextXAlignment = Enum.TextXAlignment.Center, -- Горизонтальное центрирование
+			TextYAlignment = Enum.TextYAlignment.Center, -- Вертикальное центрирование
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 			Font = Enum.Font.GothamBold,
 		}),
 		
 		-- ГОРЯЧАЯ КЛАВИША (ПРАВЫЙ ВЕРХНИЙ УГОЛ)
 		Hotkey = Roact.createElement("TextLabel", {
 			BackgroundTransparency = 1,
+<<<<<<< HEAD
 			Size = UDim2.new(0.3, 0, 0.25, 0),
 			Position = UDim2.new(0.7, 0, 0.05, 0),
 			Text = hotkey,
@@ -398,6 +750,24 @@ function AbilityPanel:createSimpleButton(ability, index: number)
 			TextStrokeColor3 = Color3.fromRGB(0, 0, 0),
 			ZIndex = 5,
 		}) or nil,
+=======
+			Size = UDim2.new(0.25, 0, 0.22, 0), -- Слегка уменьшаем размер
+			Position = UDim2.new(0.72, 0, 0.03, 0), -- Сдвигаем чуть правее и выше
+			Text = hotkey,
+			TextColor3 = isOnCooldown and Color3.fromRGB(150, 150, 150) or Color3.fromRGB(255, 255, 255),
+			TextTransparency = isOnCooldown and 0.5 or 0,
+			TextSize = 11, -- Слегка уменьшаем размер шрифта
+			TextXAlignment = Enum.TextXAlignment.Center,
+			TextYAlignment = Enum.TextYAlignment.Center,
+			Font = Enum.Font.GothamBold,
+		}),
+		
+		-- ПРОГРЕСС-БАР ЭФФЕКТА (показывается когда способность активна)
+		EffectProgress = self:createProgressBar(ability.id, true),
+		
+		-- ПРОГРЕСС-БАР КУЛДАУНА (показывается когда способность на кулдауне)
+		CooldownProgress = self:createProgressBar(ability.id, false),
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	})
 end
 
@@ -480,26 +850,50 @@ function AbilityPanel:createEmptySlot(slot, index: number)
 			Transparency = 0.5,
 		}),
 		
+<<<<<<< HEAD
 		-- Иконка способности (центр)
+=======
+		-- ИКОНКА СПОСОБНОСТИ (ИДЕАЛЬНОЕ ЦЕНТРИРОВАНИЕ)
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		Icon = Roact.createElement("TextLabel", {
 			Text = slot.icon,
 			TextColor3 = Color3.fromRGB(150, 150, 150),
 			Font = Enum.Font.GothamBold,
 			BackgroundTransparency = 1,
+<<<<<<< HEAD
 			Size = UDim2.new(0.6, 0, 0.6, 0),
 			Position = UDim2.new(0.2, 0, 0.1, 0),
 			TextScaled = true,
 		}),
 		
 		-- Горячая клавиша (правый верхний угол)
+=======
+			Size = UDim2.new(0.7, 0, 0.7, 0), -- Увеличиваем размер для лучшей видимости
+			Position = UDim2.new(0.15, 0, 0.08, 0), -- Корректируем позицию для центрирования
+			AnchorPoint = Vector2.new(0, 0), -- Якорь в левом верхнем углу
+			TextScaled = true,
+			TextXAlignment = Enum.TextXAlignment.Center, -- Горизонтальное центрирование
+			TextYAlignment = Enum.TextYAlignment.Center, -- Вертикальное центрирование
+		}),
+		
+		-- ГОРЯЧАЯ КЛАВИША (ПРАВЫЙ ВЕРХНИЙ УГОЛ)
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		Hotkey = Roact.createElement("TextLabel", {
 			Text = hotkey,
 			TextColor3 = Color3.fromRGB(150, 150, 150),
 			Font = Enum.Font.GothamBold,
 			BackgroundTransparency = 1,
+<<<<<<< HEAD
 			Size = UDim2.new(0.3, 0, 0.25, 0),
 			Position = UDim2.new(0.7, 0, 0.05, 0),
 			TextSize = 12,
+=======
+			Size = UDim2.new(0.25, 0, 0.22, 0), -- Слегка уменьшаем размер
+			Position = UDim2.new(0.72, 0, 0.03, 0), -- Сдвигаем чуть правее и выше
+			TextSize = 11, -- Слегка уменьшаем размер шрифта
+			TextXAlignment = Enum.TextXAlignment.Center,
+			TextYAlignment = Enum.TextYAlignment.Center,
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		}),
 		
 		-- Замок (если не на кулдауне)
@@ -512,6 +906,7 @@ function AbilityPanel:createEmptySlot(slot, index: number)
 			Position = UDim2.new(0.35, 0, 0.6, 0),
 			TextScaled = true,
 		}) or nil,
+<<<<<<< HEAD
 		
 		-- Таймер кулдауна (центр)
 		Timer = isOnCooldown and Roact.createElement("TextLabel", {
@@ -526,6 +921,8 @@ function AbilityPanel:createEmptySlot(slot, index: number)
 			TextStrokeColor3 = Color3.fromRGB(0, 0, 0),
 			ZIndex = 5,
 		}) or nil,
+=======
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 	})
 end
 
@@ -622,11 +1019,19 @@ function AbilityPanel:render()
 				}),
 			}),
 			
+<<<<<<< HEAD
 			-- ТОНКАЯ РАМКА (ПРОФЕССИОНАЛЬНО)
 			Border = Roact.createElement("UIStroke", {
 				Color = Color3.fromRGB(60, 60, 60),
 				Thickness = 1,
 				Transparency = 0.5,
+=======
+			-- СТИЛЬНАЯ РАМКА КАК У МАГАЗИНА (ИЗ SHOPCONFIG)
+			Border = Roact.createElement("UIStroke", {
+				Color = ShopConfig.design.colors.accent.primary, -- Синий акцент из ShopConfig
+				Thickness = ShopConfig.design.stroke.thickness, -- Унифицированная толщина
+				Transparency = 0.3, -- Менее прозрачная для лучшей видимости
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 			}),
 			
 			-- КОНТЕЙНЕР КНОПОК
@@ -639,4 +1044,29 @@ function AbilityPanel:render()
 	})
 end
 
+<<<<<<< HEAD
+=======
+-- Получает конфигурацию способности из AbilityConfig
+function AbilityPanel:getAbilityConfig(abilityId: string)
+	local allAbilities = AbilityConfig.getAllAbilities()
+	for _, config in ipairs(allAbilities) do
+		if config.id == abilityId then
+			return config
+		end
+	end
+	return nil
+end
+
+function AbilityPanel:willUnmount()
+	-- Останавливаем оптимизированные обновления
+	self.updateConnection = false
+	
+	-- Отключаем старое соединение Heartbeat (если оно есть)
+	if self.heartbeatConnection then
+		self.heartbeatConnection:Disconnect()
+		self.heartbeatConnection = nil
+	end
+end
+
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 return AbilityPanel

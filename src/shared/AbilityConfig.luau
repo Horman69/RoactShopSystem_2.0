@@ -11,10 +11,17 @@ type AbilityList = Types.AbilityList
 -- ===== КОНФИГУРАЦИЯ СПОСОБНОСТЕЙ =====
 
 local ABILITY_CONFIG: AbilityList = {
+<<<<<<< HEAD
 	-- 🏃 СПОСОБНОСТЬ УСКОРЕНИЯ
 	{
 		id = "speed_boost",
 		name = "🏃 Ускорение",
+=======
+	-- ⚡ СПОСОБНОСТЬ УСКОРЕНИЯ
+	{
+		id = "speed_boost",
+		name = "⚡ Ускорение",
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		description = "Увеличивает скорость бега до 32 на 15 секунд",
 		category = "Movement",
 		baseDuration = 15, -- секунд
@@ -27,7 +34,11 @@ local ABILITY_CONFIG: AbilityList = {
 				target = "WalkSpeed"
 			}
 		},
+<<<<<<< HEAD
 		icon = "🏃",
+=======
+		icon = "⚡",
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		isStackable = false,
 		-- Дополнительные настройки
 		hotkey = "Q", -- горячая клавиша
@@ -55,6 +66,7 @@ local ABILITY_CONFIG: AbilityList = {
 		-- Дополнительные настройки
 		hotkey = "E",
 		visualEffect = "shield_glow",
+<<<<<<< HEAD
 		shieldColor = Color3.fromRGB(0, 170, 255), -- цвет щита
 		shieldTransparency = 0.7,
 	},
@@ -63,6 +75,16 @@ local ABILITY_CONFIG: AbilityList = {
 	{
 		id = "jump_boost",
 		name = "⬆️ Супер прыжок",
+=======
+		shieldColor = Color3.fromRGB(0, 255, 100), -- зеленый цвет щита
+		shieldTransparency = 0.7,
+	},
+	
+	-- 🚀 СПОСОБНОСТЬ ПРЫЖКА
+	{
+		id = "jump_boost",
+		name = "🚀 Супер прыжок",
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		description = "Увеличивает высоту прыжка в 1.5 раза на 15 секунд",
 		category = "Movement", 
 		baseDuration = 15,
@@ -75,7 +97,11 @@ local ABILITY_CONFIG: AbilityList = {
 				target = "JumpHeight"
 			}
 		},
+<<<<<<< HEAD
 		icon = "⬆️",
+=======
+		icon = "🚀",
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
 		isStackable = false,
 		-- Дополнительные настройки
 		hotkey = "R",

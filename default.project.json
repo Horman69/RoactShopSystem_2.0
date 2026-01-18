@@ -17,10 +17,20 @@
       },
       "App": {
         "$path": "src/App"
+<<<<<<< HEAD
+=======
+      },
+      "client": {
+        "$path": "src/client"
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
       }
     },
 
     "ServerScriptService": {
+<<<<<<< HEAD
+=======
+      "$className": "ServerScriptService",
+>>>>>>> 92cc805 (🧹 Clean up: Remove excessive documentation, keep only README.md)
       "Server": {
         "$path": "src/server"
       }
